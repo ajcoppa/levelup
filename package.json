@@ -1,9 +1,9 @@
 {
   "name": "levelup",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "author": "AJ Coppa <aj.coppa@gmail.com>",
   "homepage": "",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "build": "rollup -c rollup.config.ts --configPlugin @rollup/plugin-typescript",
     "format": "eslint src --fix --ext .ts && NODE_OPTIONS=\"--experimental-strip-types\" prettier --write .",
@@ -14,7 +14,8 @@
   "dependencies": {
     "grimoire-kolmafia": "^0.3.33",
     "kolmafia": "latest",
-    "libram": "^0.11.16"
+    "libram": "^0.11.16",
+    "mafia-shared-relay": "^0.0.7"
   },
   "type": "module",
   "devDependencies": {
