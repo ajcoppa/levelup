@@ -1,7 +1,7 @@
 import { CombatStrategy } from "grimoire-kolmafia";
 import {
+  buy,
   canAdventure,
-  chew,
   cliExecute,
   closetAmount,
   getCampground,
@@ -18,13 +18,12 @@ import {
   myLevel,
   myMaxhp,
   myPrimestat,
-  mySpleenUse,
+  print,
   putCloset,
   restoreHp,
   restoreMp,
   runChoice,
   runCombat,
-  spleenLimit,
   takeCloset,
   use,
   useFamiliar,
@@ -44,16 +43,18 @@ import {
   $monsters,
   $skill,
   $stat,
+  ensureEffect,
+  EnsureError,
   get,
   getBanishedMonsters,
   have,
   Macro,
+  set,
 } from "libram";
 import { args } from "../args";
 import { Quest } from "./structure";
 import {
   bestFam,
-  chewOrWish,
   freeKillsRemaining,
   nextUnusedBanishItem,
   noML,
@@ -160,28 +161,6 @@ export function LevelingQuest(): Quest {
         do: $location`The Neverending Party`,
       },
       {
-        name: "Snapper Spleen Exp %",
-        completed: () =>
-          $effects`HGH-charged, Different Way of Seeing Things, Thou Shant Not Sing`.reduce(
-            (a, ef) => a || have(ef),
-            false
-          ) || mySpleenUse() >= spleenLimit() + 3 - get("currentMojoFilters"),
-        do: (): void => {
-          switch (myPrimestat()) {
-            case $stat`Muscle`:
-              chewOrWish($item`vial of humanoid growth hormone`, $effect`HGH-charged`);
-              break;
-            case $stat`Mysticality`:
-              chewOrWish($item`non-Euclidean angle`, $effect`Different Way of Seeing Things`);
-              break;
-            case $stat`Moxie`:
-              chewOrWish($item`Shantix™`, $effect`Thou Shant Not Sing`);
-          }
-        },
-        limit: { tries: Math.ceil(levelingTurns / 20) },
-        tracking: "Leveling",
-      },
-      {
         name: "Inscrutable Gaze",
         completed: () =>
           myClass().primestat !== $stat`Mysticality` ||
@@ -192,23 +171,30 @@ export function LevelingQuest(): Quest {
         tracking: "Leveling",
       },
       {
-        name: "Abstraction",
-        completed: () =>
-          $effects`Purpose, Category, Perception`.reduce((a, ef) => a || have(ef), false) ||
-          mySpleenUse() >= spleenLimit() + 3 - get("currentMojoFilters"),
-        do: (): void => {
-          if (mySpleenUse() === spleenLimit()) use(1, $item`mojo filter`);
-          chew(
-            1,
-            myClass().primestat === $stat`Muscle`
-              ? $item`abstraction: purpose`
-              : myClass().primestat === $stat`Mysticality`
-              ? $item`abstraction: category`
-              : $item`abstraction: perception`
-          );
+        name: "Mmm-brr! Mouthwash",
+        completed: () => get("_levelupMouthwashUsed", false),
+        do: () => {
+          const cheapColdResBuffs = $effects`Elemental Saucesphere, Scarysauce, Astral Shell, Feeling Peaceful, Minor Invulnerability, Oiled-Up`;
+          cheapColdResBuffs.forEach((effect) => {
+            try {
+              ensureEffect(effect);
+            } catch (e) {
+              if (e instanceof EnsureError) {
+                print(`Failed to ensure effect ${effect.name}: ${e.message}`, "red");
+              } else {
+                throw e;
+              }
+            }
+          });
+          buy(1, $item`Mmm-brr! brand mouthwash`, 2 * get("valueOfAdventure", 1000));
+          if (have($item`Mmm-brr! brand mouthwash`)) {
+            use($item`Mmm-brr! brand mouthwash`);
+          }
+          set("_levelupMouthwashUsed", true);
         },
-        limit: { tries: Math.ceil(levelingTurns / 50) },
-        tracking: "Leveling",
+        outfit: () => ({
+          modifier: "cold res, -tie",
+        }),
       },
       {
         name: "Strange Leaflet",
