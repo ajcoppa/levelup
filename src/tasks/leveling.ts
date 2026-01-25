@@ -328,11 +328,7 @@ export function LevelingQuest(): Quest {
       },
       {
         name: "Drunk Pygmies",
-        ready: () =>
-          canAdventure($location`The Hidden Bowling Alley`) &&
-          !!$effects`HGH-charged, Different Way of Seeing Things, Thou Shant Not Sing`.find((ef) =>
-            have(ef)
-          ),
+        ready: () => canAdventure($location`The Hidden Bowling Alley`),
         completed: () =>
           get("_drunkPygmyBanishes") >= 11 &&
           !get("crystalBallPredictions").includes($monster`drunk pygmy`.name),
@@ -549,11 +545,7 @@ export function LevelingQuest(): Quest {
       },
       {
         name: "God Lobster",
-        ready: () =>
-          myLevel() >= args.targetlevel - 1 &&
-          !!$effects`HGH-charged, Different Way of Seeing Things, Thou Shant Not Sing`.find((ef) =>
-            have(ef)
-          ),
+        ready: () => myLevel() >= args.targetlevel - 1,
         completed: () => get("_godLobsterFights") >= 3,
         effects: $effects`Heart of White`,
         acquire: () => [
@@ -610,11 +602,7 @@ export function LevelingQuest(): Quest {
       },
       {
         name: "NEP Free Fights",
-        ready: () =>
-          get("neverendingPartyAlways") &&
-          !!$effects`HGH-charged, Different Way of Seeing Things, Thou Shant Not Sing`.find((ef) =>
-            have(ef)
-          ),
+        ready: () => get("neverendingPartyAlways"),
         completed: () =>
           get("_neverendingPartyFreeTurns") >= 10 ||
           (myClass() !== $class`Grey Goo` && myLevel() >= args.targetlevel),
@@ -676,10 +664,6 @@ export function LevelingQuest(): Quest {
       },
       {
         name: "Non-Free Scalers",
-        ready: () =>
-          !!$effects`HGH-charged, Different Way of Seeing Things, Thou Shant Not Sing`.find((ef) =>
-            have(ef)
-          ),
         completed: () => args.targetlevel === -1 && freeKillsRemaining() === 0,
         effects: [
           ...$effects`Heart of White`,
